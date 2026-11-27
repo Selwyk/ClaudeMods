@@ -2,14 +2,56 @@
 
 Mods para Claude Code, pensados para la pestaña **Code** de la app de escritorio. Un mod cambia la interfaz o el comportamiento de Claude Code sin modificar los archivos de la aplicación.
 
-| Mod | Qué hace | ¿Le sirve a otra persona? |
-| --- | --- | --- |
-| [session-state](session-state) | Marca el estado de una sesión con un icono de color en su título | Sí, no depende de ningún método de trabajo |
-| [work-stages](work-stages) | Panel con las etapas de las tareas de `work/<id>/` | Solo si usa ese formato de archivos |
+| Mod | Qué hace |
+| --- | --- |
+| ⭐ [side-panel](side-panel) | Panel lateral con tu consumo, la caché, las demás sesiones y las etapas de tus tareas |
+| [session-state](session-state) | Marca el estado de cada sesión con un icono de color en su título |
 
-Probados en Windows. En otros sistemas no se han probado.
+Probados en Windows. En otros sistemas no se han probado. Funcionan por separado, y juntos se complementan: el panel recoge las sesiones que el otro marca.
+
+## side-panel
+
+Un panel al lado de la conversación, con tres bloques que se pliegan por separado y recuerdan cómo los dejaste.
+
+### Consumo
+
+- Porcentaje usado de la **semana** y de la ventana de 5 horas, con barra y tiempo hasta el reinicio. Es el porcentaje del límite del plan, no dinero.
+- **Ritmo de gasto:** cuántos puntos vas por encima o por debajo de lo que tocaría repartiendo la semana por igual.
+- **Caché del prompt:** minutos que quedan antes de que caduque. Cuando caduca, indica cuántos tokens releerá tu próximo mensaje.
+- **Avisos** cuando la caché está a punto de caducar y, una vez por semana, al llegar al 80 % de uso.
+
+El uso solo aparece con una suscripción y a partir de la primera respuesta. Los tiempos de caché y los tokens son estimaciones calculadas desde la última petición de esa conversación.
+
+### Sesiones
+
+- **En marcha:** las sesiones en las que Claude está trabajando ahora.
+- **Requieren atención:** las que han terminado mientras mirabas (se marcan como vistas al pulsarlas) y las que tienen 🔵 o 🔴 en el título.
+
+La app no informa de si una sesión está esperando un permiso o una respuesta, y desde el panel no se puede abrir otra sesión.
+
+### Etapas
+
+Vista de **solo lectura** del avance de las tareas guardadas en `work/<id>/`. Si el proyecto no tiene tareas, el bloque no aparece.
+
+- Cada etapa con un punto de color y su estado en texto; al pulsarla, valor, criterios, dependencias, notas y evidencias.
+- Resumen plegable con etapas completadas, bloqueos, aprobación pendiente y siguiente acción.
+- Si hay varias tareas, sigue la actualizada más recientemente; se puede fijar otra.
+- Si los archivos no se pueden leer, o plan y estado no coinciden, indica «Estado no actualizado» y conserva la última lectura válida.
+
+El [formato de los archivos](#formato-de-las-tareas) está más abajo.
+
+### Abrir y cerrar
+
+El panel se abre al iniciar cada sesión. Al pie del cuadro de texto queda un botón, por ejemplo `Sem 16 % · ⏱ 59 min`, que lo abre y lo cierra.
+
+```
+/panel                      vuelve a abrirlo
+/panel <ruta>               muestra las tareas de otro proyecto o de una tarea
+```
 
 ## session-state
+
+### A mano
 
 Al hacer **clic derecho en la conversación** aparecen estas opciones:
 
@@ -24,31 +66,47 @@ Al hacer **clic derecho en la conversación** aparecen estas opciones:
 
 El icono se ve en el listado de sesiones. Al elegir otro estado se sustituye el anterior y el resto del título no cambia.
 
-**Límites**
+### Automático
+
+- Al **finalizar** una conversación se pone 🔵, para ver de un vistazo cuáles te esperan. También mientras Claude muestra un cuestionario o un plan para aprobar.
+- Al **responder**, la 🔵 se quita.
+- No marca los turnos que paras tú.
+- No pisa un estado puesto a mano (🟡 🟣 🔴 🟢). Una 🔵 puesta a mano sí se quita al responder.
+
+### Límites
 
 - Cambia la sesión abierta, no la que se señale en el listado: la API de mods no permite añadir opciones al menú del listado ni colorearlo.
-- Solo funciona en la app de escritorio. Usa una herramienta interna de la app (`ccd_session_mgmt`) para renombrar, así que una actualización podría romperlo; en ese caso muestra un aviso con el error.
+- Solo funciona en la app de escritorio. Usa una herramienta interna de la app (`ccd_session_mgmt`) para leer y renombrar, así que una actualización podría romperlo. La lista de sesiones de side-panel depende de lo mismo.
+- Si el título lo escribiste tú, la app puede pedir confirmación para cambiarlo.
 
 Para cambiar los estados, edita `STATES` y `PREFIX` en [register.tsx](session-state/hooks/register.tsx).
 
-## work-stages
+## Instalación
 
-Panel de **solo lectura** que muestra el avance de las tareas de un proyecto.
+Hace falta una versión de Claude Code con soporte de mods (desarrollados con la 2.1.331).
 
-- Cada etapa con un punto de color y su estado en texto, y el recuento de etapas completadas.
-- Al pulsar una etapa: valor, criterios de aceptación, dependencias, notas y evidencias.
-- Bloqueos, aprobación pendiente y siguiente acción.
-- Si hay varias tareas, sigue la actualizada más recientemente; se puede fijar otra.
-- Se pliega pulsando el título, y recuerda si estaba plegado.
-- Relee los archivos cada 3 segundos. Si no se pueden leer o plan y estado no coinciden, indica «Estado no actualizado» y conserva la última lectura válida.
+1. Clona o copia este repositorio.
+2. En `~/.claude/settings.json`, añade las carpetas de los mods que quieras, con rutas absolutas. Si ya tienes un bloque `env`, añade solo la variable.
 
-Se abre al iniciar cada sesión. Para ver las tareas de otro proyecto:
-
-```
-/etapas <ruta del proyecto o de la tarea>
+```json
+{
+  "env": {
+    "CLAUDE_CODE_PLUGIN_DIRS": "C:\\ruta\\ClaudeMods\\side-panel;C:\\ruta\\ClaudeMods\\session-state"
+  }
+}
 ```
 
-### Formato que espera
+El separador es `;` en Windows y `:` en macOS y Linux.
+
+3. Abre una sesión nueva, o reinicia la app. `claude plugin list` debe mostrarlos como cargados.
+
+Para desinstalar, quita las rutas de la variable.
+
+Un mod ejecuta código en tu equipo: revísalo antes de instalarlo.
+
+**Si usabas `work-stages`:** ahora es el bloque Etapas de `side-panel`. Cambia la ruta en la variable y usa `/panel` en lugar de `/etapas`.
+
+## Formato de las tareas
 
 Cada tarea es una carpeta `work/<id>/` con `state.json` y, cuando hay plan, `plan.yaml`.
 
@@ -86,38 +144,15 @@ stages:
 
 Estados de etapa: `pending`, `in_progress`, `awaiting_review`, `completed`, `blocked` y `cancelled`.
 
-El lector de YAML es propio y reducido ([yaml.ts](work-stages/hooks/yaml.ts)): cubre mapas, listas y textos sencillos o en varias líneas, no todo YAML.
-
-## Instalación
-
-Hace falta una versión de Claude Code con soporte de mods (desarrollados con la 2.1.331).
-
-1. Clona o copia este repositorio.
-2. En `~/.claude/settings.json`, añade las carpetas de los mods que quieras, con rutas absolutas. Si ya tienes un bloque `env`, añade solo la variable.
-
-```json
-{
-  "env": {
-    "CLAUDE_CODE_PLUGIN_DIRS": "C:\\ruta\\ClaudeMods\\work-stages;C:\\ruta\\ClaudeMods\\session-state"
-  }
-}
-```
-
-El separador es `;` en Windows y `:` en macOS y Linux.
-
-3. Abre una sesión nueva, o reinicia la app. `claude plugin list` debe mostrarlos como cargados.
-
-Para desinstalar, quita las rutas de la variable.
-
-Un mod ejecuta código en tu equipo: revísalo antes de instalarlo.
+El lector de YAML es propio y reducido ([yaml.ts](side-panel/hooks/yaml.ts)): cubre mapas, listas y textos sencillos o en varias líneas, no todo YAML.
 
 ## Desarrollo
 
 Cada mod se valida y se prueba por separado:
 
 ```
-claude plugin validate work-stages
-claude plugin test work-stages
+claude plugin validate side-panel
+claude plugin test side-panel
 claude plugin validate session-state
 claude plugin test session-state
 ```

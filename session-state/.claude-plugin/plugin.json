@@ -1,6 +1,6 @@
 {
   "name": "session-state",
   "version": "0.1.0",
-  "description": "Icono de estado en el título de la sesión desde el menú del botón derecho de la conversación",
+  "description": "Estado de la sesión como icono en su título: a mano con el botón derecho y en azul al finalizar",
   "license": "MIT"
 }

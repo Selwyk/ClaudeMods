@@ -1,0 +1,7 @@
+{
+  "name": "side-panel",
+  "version": "0.1.0",
+  "description": "Panel lateral con el consumo del plan, la caché del prompt y las etapas de work/<id>",
+  "types": "./types/index.d.ts",
+  "license": "MIT"
+}
