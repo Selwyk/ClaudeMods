@@ -1,0 +1,7 @@
+{
+  "name": "work-stages",
+  "version": "0.1.0",
+  "description": "Panel de solo lectura con las etapas de work/<id> del contrato de trabajo",
+  "types": "./types/index.d.ts",
+  "license": "MIT"
+}
