@@ -51,32 +51,36 @@ El panel se abre al iniciar cada sesión. Al pie del cuadro de texto queda un bo
 
 ## session-state
 
+El título de cada sesión puede llevar dos marcas independientes: una de **estado** y la **azul**, que significa «sin leer». Conviven: `🔵🟣 Mi sesión`. El icono se ve en el listado de sesiones.
+
 ### A mano
 
 Al hacer **clic derecho en la conversación** aparecen estas opciones:
 
-| Opción | Título resultante |
+| Opción | Efecto |
 | --- | --- |
-| En espera | 🟡 Mi sesión |
-| Para revisar | 🔵 Mi sesión |
-| UAT | 🟣 Mi sesión |
-| Bloqueada | 🔴 Mi sesión |
-| Terminada | 🟢 Mi sesión |
-| Quitar estado | Mi sesión |
+| En progreso | Estado 🟡 |
+| UAT | Estado 🟣 |
+| Bloqueada | Estado 🔴 |
+| Terminada | Estado 🟢 |
+| Para revisar | Pone o quita la 🔵, sin tocar el estado |
+| Quitar estados | Quita las dos marcas |
 
-El icono se ve en el listado de sesiones. Al elegir otro estado se sustituye el anterior y el resto del título no cambia.
+Cada estado sustituye al anterior. El resto del título no cambia.
 
 ### Automático
 
-- Al **finalizar** una conversación se pone 🔵, para ver de un vistazo cuáles te esperan. También mientras Claude muestra un cuestionario o un plan para aprobar.
-- Al **responder**, la 🔵 se quita.
+- Si una conversación **termina y no la estás mirando**, se le pone la 🔵. También si muestra un cuestionario o un plan para aprobar.
+- Se quita al **entrar** a leerla o al responder, y el estado que tuviera se queda.
 - No marca los turnos que paras tú.
-- No pisa un estado puesto a mano (🟡 🟣 🔴 🟢). Una 🔵 puesta a mano sí se quita al responder.
+- Una 🔵 puesta a mano con la conversación abierta se mantiene hasta que sales y vuelves a entrar.
+
+«Mirando» significa que la conversación está abierta en alguna ventana de la app: si la ventana está minimizada o detrás de otra, no se pone la azul.
 
 ### Límites
 
-- Cambia la sesión abierta, no la que se señale en el listado: la API de mods no permite añadir opciones al menú del listado ni colorearlo.
-- Solo funciona en la app de escritorio. Usa una herramienta interna de la app (`ccd_session_mgmt`) para leer y renombrar, así que una actualización podría romperlo. La lista de sesiones de side-panel depende de lo mismo.
+- El menú cambia la sesión abierta, no la que se señale en el listado: la API de mods no permite añadir opciones al menú del listado ni colorearlo.
+- Solo funciona en la app de escritorio. Usa herramientas internas de la app (`ccd_session_mgmt` para el título y `ccd_view` para saber si está en pantalla), así que una actualización podría romperlo. La lista de sesiones de side-panel depende de lo mismo.
 - Si el título lo escribiste tú, la app puede pedir confirmación para cambiarlo.
 
 Para cambiar los estados, edita `STATES` y `PREFIX` en [register.tsx](session-state/hooks/register.tsx).
